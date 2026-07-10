@@ -106,7 +106,7 @@ export default function NumberLineEstimator({ onComplete }) {
       </div>
 
       {/* ── Action — always at bottom ── */}
-      <div style={{ marginTop: 'auto', paddingTop: 8, flexShrink: 0 }}>
+      <div style={{ marginTop: 12, paddingTop: 8, flexShrink: 0 }}>
         {!confirmed ? (
           <Button variant="primary" size="sm" onClick={handleConfirm} disabled={!selected} style={{ width: '100%' }}>
             Check Answer ✓

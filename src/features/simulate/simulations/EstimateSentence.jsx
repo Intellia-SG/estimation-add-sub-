@@ -76,7 +76,7 @@ export default function EstimateSentence({ onComplete }) {
       {!confirmed && <NumberPad value={value} onChange={setValue} onSubmit={handleSubmit} />}
 
       {/* ── Action — always at bottom ── */}
-      <div style={{ marginTop: 'auto', paddingTop: 8, flexShrink: 0 }}>
+      <div style={{ marginTop: 12, paddingTop: 8, flexShrink: 0 }}>
         {!confirmed ? (
           <Button variant="primary" size="sm" onClick={handleSubmit} disabled={!value} style={{ width: '100%' }}>
             Check Answer ✓
