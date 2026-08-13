@@ -80,6 +80,9 @@ export default function NumberLineEstimator({ onComplete }) {
       <p className="sim-instruction">Find the missing number in the estimation bond!</p>
 
       {/* ── Diagram ── */}
+      <p style={{ fontSize: '0.9rem', fontWeight: 800, textAlign: 'center', marginBottom: 6, color: 'rgba(255,255,255,0.85)' }}>
+        📏 Rounded A + Rounded B = Estimate — find the missing piece!
+      </p>
       <EstimationDiagram
         roundedA={setup.roundedA}
         roundedB={setup.roundedB}

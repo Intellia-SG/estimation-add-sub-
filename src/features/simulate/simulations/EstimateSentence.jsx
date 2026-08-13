@@ -72,6 +72,18 @@ export default function EstimateSentence({ onComplete }) {
         <Slot isBlank={setup.missing === 'estimate'} value={value} display={setup.estimate} />
       </div>
 
+      {/* ── Live feedback label ── */}
+      {!confirmed && value.length > 0 && (
+        <p style={{
+          fontSize: '0.95rem', fontWeight: 800, textAlign: 'center',
+          transition: 'color 0.2s',
+          color: Number(value) === setup.answer ? 'var(--gold)' : 'rgba(255,82,82,0.9)',
+          margin: '4px 0'
+        }}>
+          {Number(value) === setup.answer ? '✓ Correct!' : '✗ Not quite…'}
+        </p>
+      )}
+
       {/* ── Number pad (hidden after confirm) ── */}
       {!confirmed && <NumberPad value={value} onChange={setValue} onSubmit={handleSubmit} />}
 

@@ -75,6 +75,10 @@ export default function RoundAndEstimate({ onComplete }) {
         {bothRevealed ? 'Add the rounded numbers — what is the estimate?' : `Tap each card to round it to the nearest ${PLACE}!`}
       </p>
 
+      <p style={{ fontSize: '0.9rem', fontWeight: 800, textAlign: 'center', marginBottom: 6, color: 'rgba(255,255,255,0.85)' }}>
+        🔢 Tap each number card to round it to the nearest 10, then add!
+      </p>
+
       <div className="basket-row">
         {[setup.numA, setup.numB].map((num, i) => (
           <div key={i} className={`basket-item${i < revealed ? ' filled' : ''}`} onClick={() => tapCard(i)}>
