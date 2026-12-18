@@ -25,9 +25,10 @@ export default function BossBattle({ questions, world, worldAccent, onComplete, 
   const boss = world?.boss ?? { name: 'Number Boss', emoji: '👑', reward: 'Boss Badge 👑' };
   const question = questions[index];
   const isLast = index >= questions.length - 1;
+  const hasSelection = selected !== null && selected !== undefined;
 
   const handleConfirm = () => {
-    if (!selected || confirmed) return;
+    if (!hasSelection || confirmed) return;
     const isCorrect = selected === question.correctAnswer;
     setConfirmed(true);
     setShowFeedback(true);
@@ -36,32 +37,25 @@ export default function BossBattle({ questions, world, worldAccent, onComplete, 
       const gained = XP_REWARDS.CORRECT;
       setXp((x) => x + gained);
       setCorrect((c) => c + 1);
-      setPopups((p) => [...p, { id: Date.now(), amount: gained }]);
+      setPopups((p) => [...p, { id: Date.now(), amount: gained, x: '50%', y: '40%' }]);
       setTimeout(() => setPopups((p) => p.slice(1)), 1400);
     } else {
       sounds.wrong();
-      setLives((l) => l - 1);
+      setLives((l) => Math.max(0, l - 1));
     }
   };
 
   const handleDismiss = () => {
     setShowFeedback(false);
-    const isCorrect = selected === question?.correctAnswer;
-    const dead = lives - (isCorrect ? 0 : 1) <= 0;
-
-    if (dead && !isCorrect) {
+    if (lives <= 0) {
       setLost(true);
       return;
     }
-    if (isLast && isCorrect) {
+    if (isLast) {
       sounds.badge();
       setWon(true);
       playNarration?.(bossWinNarration());
-      onComplete?.({ xp: xp + XP_REWARDS.BOSS_WIN, correct: correct + 1, total: questions.length, boss: true });
-      return;
-    }
-    if (isLast) {
-      onComplete?.({ xp, correct, total: questions.length, boss: true });
+      onComplete?.({ xp: xp + XP_REWARDS.BOSS_WIN, correct, total: questions.length, boss: true });
       return;
     }
     setIndex((i) => i + 1);
@@ -79,15 +73,13 @@ export default function BossBattle({ questions, world, worldAccent, onComplete, 
         >
           {boss.emoji}
         </motion.div>
-        <h2 className="boss-title">
-          {boss.name}
-        </h2>
+        <h2 className="boss-title">{boss.name}</h2>
         <p className="boss-subtitle">
-          Answer {questions.length} questions correctly to defeat the boss!
+          Answer {questions.length} estimation questions to defeat the boss!
           You have 3 lives ❤️❤️❤️
         </p>
         <div className="conversion-fact-box" style={{ marginBottom: 20 }}>
-          🔑 Remember: <span className="mass-value">Groups × Size = Total</span>
+          🔑 Remember: <span className="mass-value">Round → Estimate → Solve → Check</span>
         </div>
         <Button variant="primary" size="lg" onClick={() => { playNarration?.(bossBattleNarration()); setStarted(true); }}>
           Begin Boss Battle! 👑
@@ -98,16 +90,10 @@ export default function BossBattle({ questions, world, worldAccent, onComplete, 
 
   if (won) {
     return (
-      <motion.div
-        className="boss-result-screen"
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-      >
+      <motion.div className="boss-result-screen glass-card" initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
         <div className="boss-result-emoji">🏆</div>
         <h2 className="boss-title">Boss Defeated!</h2>
-        <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: 8 }}>
-          You earned: {boss.reward}
-        </p>
+        <p style={{ color: 'rgba(255,255,255,0.85)', marginBottom: 8 }}>You earned: {boss.reward}</p>
         <p style={{ color: 'var(--gold)', fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.1rem' }}>
           +{XP_REWARDS.BOSS_WIN} XP Bonus! 🎉
         </p>
@@ -117,16 +103,16 @@ export default function BossBattle({ questions, world, worldAccent, onComplete, 
 
   if (lost) {
     return (
-      <div className="boss-result-screen">
+      <div className="boss-result-screen glass-card">
         <div className="boss-result-emoji">💔</div>
-        <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--red)', marginBottom: 8 }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--red)', marginBottom: 8, fontSize: '1.4rem', fontWeight: 800 }}>
           Out of lives! Try again!
         </h3>
         <p style={{ color: 'var(--color-text-muted)', marginBottom: 16 }}>
           You answered {correct} / {questions.length} correctly.
         </p>
         <Button variant="primary" onClick={() => onComplete?.({ xp, correct, total: questions.length, boss: true, lost: true })}>
-          Try Again
+          Continue
         </Button>
       </div>
     );
@@ -135,20 +121,20 @@ export default function BossBattle({ questions, world, worldAccent, onComplete, 
   if (!question) return null;
 
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
-      <div className="hud" style={{ marginBottom: 16 }}>
+    <div style={{ position: 'relative', width: '100%', maxWidth: 900, display: 'flex', flexDirection: 'column', gap: 10, flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      <div className="hud" style={{ flexShrink: 0 }}>
         <div className="hud-item hearts">
-          {'❤️'.repeat(lives)}{'🖤'.repeat(3 - lives)}
+          {'❤️'.repeat(lives)}{'🖤'.repeat(Math.max(0, 3 - lives))}
         </div>
         <div className="hud-item">⭐ {xp} XP</div>
         <div className="hud-item">📝 {index + 1} / {questions.length}</div>
+        <div className="hud-item" style={{ borderColor: 'rgba(251,113,133,0.4)' }}>
+          {boss.emoji} {boss.name}
+        </div>
       </div>
 
       {/* Boss health bar */}
-      <div style={{ marginBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}>{boss.emoji} {boss.name}</span>
-        </div>
+      <div style={{ flexShrink: 0 }}>
         <div className="progress-bar-track">
           <div
             className="progress-bar-fill"
@@ -160,40 +146,45 @@ export default function BossBattle({ questions, world, worldAccent, onComplete, 
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={index}
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -30 }}
-          transition={{ duration: 0.25 }}
-        >
-          <QuestionCard
-            question={question}
-            selected={selected}
-            confirmed={confirmed}
-            onSelect={setSelected}
-            showHint={false}
-            worldAccent={worldAccent}
-          />
-        </motion.div>
-      </AnimatePresence>
-
-      {!confirmed && (
-        <div style={{ textAlign: 'center', marginTop: 16 }}>
-          <Button variant="primary" onClick={handleConfirm} disabled={!selected}>
-            Answer! ⚔️
-          </Button>
-        </div>
-      )}
+      <div className="play-question-area">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -30 }}
+            transition={{ duration: 0.25 }}
+          >
+            <QuestionCard
+              question={question}
+              selected={selected}
+              confirmed={confirmed}
+              onSelect={setSelected}
+              showHint={false}
+              worldAccent={worldAccent}
+              actionSlot={
+                !confirmed && (
+                  <Button variant="primary" size="lg" onClick={handleConfirm} disabled={!hasSelection}>
+                    Answer! ⚔️
+                  </Button>
+                )
+              }
+            />
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       <FeedbackOverlay
         visible={showFeedback}
         correct={selected === question?.correctAnswer}
-        message={selected === question?.correctAnswer ? "That's exactly right! Well done! 🎉" : "Not quite! Remember: Groups × Size = Total"}
+        message={
+          selected === question?.correctAnswer
+            ? "That's exactly right! Well done! 🎉"
+            : 'Not quite! Round each number first, then add or subtract!'
+        }
         explanation={confirmed ? question?.explanation : null}
         onDismiss={handleDismiss}
-        autoAdvanceMs={selected === question?.correctAnswer ? 1800 : undefined}
+        autoAdvanceMs={selected === question?.correctAnswer ? 1600 : undefined}
       />
 
       <XPPopup popups={popups} />

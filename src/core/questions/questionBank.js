@@ -60,8 +60,8 @@ function genLargePair(diff, op) {
     else { numA = randInt(1050, 9995); numB = randInt(1050, 9995); }
   } else {
     place = 1000;
-    numA = randInt(1050, 49500);
-    numB = randInt(1050, 49500);
+    numA = randInt(1050, 9950);
+    numB = randInt(1050, 9950);
   }
   if (op === '-') {
     if (numA < numB) [numA, numB] = [numB, numA];
@@ -159,20 +159,34 @@ function generateBracketOptions(lower, upper, place) {
   return shuffleArray([...opts]).slice(0, 4);
 }
 
-// Build options for "which number rounds to R" (reverse rounding).
+// Build options for "which number rounds to R" (reverse rounding, excluding R itself).
 function buildFindOriginalOptions(R, P) {
+  const half = Math.floor(P / 2);
   const valid = [];
-  for (let n = Math.max(0, R - P); n <= R + P; n++) {
-    if (roundToNearest(n, P) === R) valid.push(n);
+  const lo = Math.max(1, R - half);
+  const hi = R + half - 1;
+  // Sample up to 60 candidates so P=1000 is instant
+  for (let i = 0; i < 60; i++) {
+    const n = randInt(lo, hi);
+    if (n !== R && roundToNearest(n, P) === R) {
+      valid.push(n);
+    }
   }
-  const correct = valid.length ? pick(valid) : R;
-  const invalidCandidates = [];
-  for (let n = Math.max(0, R - 2 * P); n <= R + 2 * P; n++) {
-    if (roundToNearest(n, P) !== R && n !== correct) invalidCandidates.push(n);
+  const correct = valid.length ? pick(valid) : R + Math.max(1, Math.floor(P / 10));
+  const invalidSet = new Set();
+  let tries = 0;
+  while (invalidSet.size < 3 && tries < 80) {
+    tries++;
+    const delta = pick([-1, 1]) * randInt(half, P + half);
+    const n = Math.max(1, R + delta);
+    if (roundToNearest(n, P) !== R && n !== correct) {
+      invalidSet.add(n);
+    }
   }
-  const distractors = shuffleArray(invalidCandidates).slice(0, 3);
-  while (distractors.length < 3) distractors.push(Math.max(0, R + P * (distractors.length + 2)));
-  return { correct, options: shuffleArray([correct, ...distractors]) };
+  while (invalidSet.size < 3) {
+    invalidSet.add(R + P * (invalidSet.size + 1));
+  }
+  return { correct, options: shuffleArray([correct, ...invalidSet]) };
 }
 
 // ── Word-problem flavour text ──────────────────────────────────────────────
@@ -318,8 +332,13 @@ function genQ6(id, diff) {
   const op = Math.random() > 0.5 ? '+' : '-';
   const p = genPair(diff, op);
   const isTrue = Math.random() > 0.5;
-  const offset = (Math.random() > 0.5 ? 1 : -1) * p.place * (Math.random() > 0.5 ? 1 : 2);
-  const shown = isTrue ? p.estimate : Math.max(0, p.estimate + offset);
+  const step = p.place * (Math.random() > 0.5 ? 2 : 3);
+  let shown = p.estimate;
+  if (!isTrue) {
+    const down = p.estimate - step;
+    shown = down >= 0 && Math.random() > 0.5 ? down : p.estimate + step;
+    if (shown === p.estimate) shown = p.estimate + step;
+  }
   return {
     id, type: 'true_false_estimate', world: 0, difficulty: diff,
     numA: p.numA, numB: p.numB, place: p.place, op: p.op,

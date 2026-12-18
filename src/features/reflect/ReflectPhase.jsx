@@ -7,10 +7,10 @@ import { getReflectQuestions } from '../../core/questions/questionFactory.js';
 import { sounds } from '../../utils/audio.js';
 
 const TAKEAWAYS = [
-  { icon: '🔟', text: 'Round numbers to the nearest ten, hundred, or thousand before solving.' },
-  { icon: '➕', text: 'An estimate is a quick, reasonable answer — round, then add or subtract.' },
-  { icon: '✅', text: 'Always solve the exact problem too, and check it is close to your estimate.' },
-  { icon: '📏', text: 'A number line helps you see which ten (or hundred) a number is closest to.' },
+  { icon: '🔟', text: 'Round numbers to the nearest ten or hundred before adding or subtracting.' },
+  { icon: '➕', text: 'An estimate is a quick, reasonable answer — round first, then compute.' },
+  { icon: '✅', text: 'Solve the exact problem too, and check it is close to your estimate.' },
+  { icon: '📏', text: 'A number line shows which ten or hundred a number is closest to (5 rounds up!).' },
 ];
 
 const CONFIDENCE_OPTIONS = [
@@ -22,40 +22,53 @@ const CONFIDENCE_OPTIONS = [
 function StarRating({ stars }) {
   return (
     <div className="star-rating" style={{ fontSize: '1.4rem', margin: '6px 0' }}>
-      {[0, 1, 2].map(i => <span key={i} className={i < stars ? 'star-filled' : 'star-empty'}>⭐</span>)}
+      {[0, 1, 2].map((i) => (
+        <span key={i} className={i < stars ? 'star-filled' : 'star-empty'}>⭐</span>
+      ))}
     </div>
   );
 }
 
 function ReflectQuestion({ question, onAnswer, answered }) {
   const [sel, setSel] = useState(null);
-  const pick = opt => {
-    if (answered) return;
+  const pick = (opt) => {
+    if (answered || sel !== null) return;
     setSel(opt);
     sounds[opt === question.correctAnswer ? 'correct' : 'wrong']();
-    setTimeout(() => onAnswer(opt === question.correctAnswer), 280);
+    setTimeout(() => onAnswer(opt === question.correctAnswer), 300);
   };
   return (
     <div>
-      <p className="question-text" style={{ fontSize: '1.05rem', marginBottom: 14 }}>
+      <p className="question-text" style={{ fontSize: '1.08rem', marginBottom: 14 }}>
         {question.questionText}
       </p>
       <div className="options-grid">
-        {question.options.map(opt => {
+        {question.options.map((opt) => {
           let cls = 'option-btn';
-          if (answered || sel) {
+          if (answered || sel !== null) {
             if (opt === question.correctAnswer) cls += ' correct';
             else if (opt === sel) cls += ' wrong';
             else cls += ' disabled';
-          } else if (sel === opt) cls += ' selected';
-          return <button key={opt} className={cls} onClick={() => pick(opt)} style={{ textAlign: 'center' }}>{opt}</button>;
+          }
+          return (
+            <button key={opt} className={cls} onClick={() => pick(opt)} style={{ textAlign: 'center' }}>
+              {opt}
+            </button>
+          );
         })}
       </div>
     </div>
   );
 }
 
-export default function ReflectPhase({ onHome, onRestart }) {
+export default function ReflectPhase({
+  onHome,
+  onRestart,
+  totalXp = 0,
+  bestStreak = 0,
+  simCompleted = [false, false, false],
+  worldProgress = {},
+}) {
   const [screen, setScreen] = useState('quiz'); // 'quiz' | 'confidence' | 'results'
   const [qIndex, setQIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
@@ -63,40 +76,53 @@ export default function ReflectPhase({ onHome, onRestart }) {
   const questions = useMemo(() => getReflectQuestions(5), []);
   const total = questions.length;
 
-  const handleAnswer = ok => {
+  const handleAnswer = (ok) => {
     const updated = [...answers, ok];
     setAnswers(updated);
-    if (qIndex + 1 >= total) { setTimeout(() => setScreen('confidence'), 350); return; }
-    setTimeout(() => setQIndex(i => i + 1), 550);
+    if (qIndex + 1 >= total) {
+      setTimeout(() => setScreen('confidence'), 350);
+      return;
+    }
+    setTimeout(() => setQIndex((i) => i + 1), 500);
   };
 
   const handleConfidence = (i) => {
     setConfidence(i);
     sounds.badge();
-    setTimeout(() => setScreen('results'), 500);
+    setTimeout(() => setScreen('results'), 400);
   };
 
   const correctCount = answers.filter(Boolean).length;
   const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
   const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+  const labsDone = simCompleted.filter(Boolean).length;
+  const worldsDone = Object.keys(worldProgress).length;
 
   if (screen === 'quiz') {
     const q = questions[qIndex];
     if (!q) return null;
     return (
       <div className="reflect-screen" style={{ justifyContent: 'center' }}>
-        <div style={{ width: '100%', maxWidth: 560 }}>
+        <div style={{ width: '100%', maxWidth: 580 }}>
+          <div className="phase-band phase-band--reflect" />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem' }}>📓 Reflect Quiz</h2>
-            <span style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.85rem' }}>{qIndex + 1}/{total}</span>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.3rem', fontWeight: 800 }}>📝 Reflect Quiz</h2>
+            <span style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.9rem' }}>
+              {qIndex + 1} / {total}
+            </span>
           </div>
           <div className="progress-bar-track" style={{ marginBottom: 14 }}>
             <div className="progress-bar-fill" style={{ width: `${(qIndex / total) * 100}%` }} />
           </div>
           <AnimatePresence mode="wait">
-            <motion.div key={qIndex} className="reflect-card glass-card"
-              initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
+            <motion.div
+              key={qIndex}
+              className="reflect-card glass-card"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.22 }}
+            >
               <ReflectQuestion question={q} onAnswer={handleAnswer} answered={answers.length > qIndex} />
             </motion.div>
           </AnimatePresence>
@@ -109,13 +135,21 @@ export default function ReflectPhase({ onHome, onRestart }) {
     return (
       <div className="reflect-screen" style={{ justifyContent: 'center' }}>
         <div className="reflect-card glass-card" style={{ width: '100%', maxWidth: 520, textAlign: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', marginBottom: 10 }}>💭 How do you feel?</h2>
-          <p style={{ fontWeight: 700, marginBottom: 16 }}>How confident do you feel about estimating before solving?</p>
+          <div className="phase-band phase-band--reflect" />
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', marginBottom: 10, fontWeight: 800 }}>
+            💭 How do you feel?
+          </h2>
+          <p style={{ fontWeight: 700, marginBottom: 16 }}>
+            How confident do you feel about estimating sums &amp; differences before solving?
+          </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {CONFIDENCE_OPTIONS.map((opt, i) => (
-              <button key={i} className={`option-btn${confidence === i ? ' selected' : ''}`}
+              <button
+                key={i}
+                className={`option-btn${confidence === i ? ' selected' : ''}`}
                 onClick={() => handleConfidence(i)}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', textAlign: 'left' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', textAlign: 'left', paddingLeft: 16 }}
+              >
                 <span style={{ fontSize: '1.5rem' }}>{opt.emoji}</span>
                 <span>{opt.text}</span>
               </button>
@@ -126,27 +160,48 @@ export default function ReflectPhase({ onHome, onRestart }) {
     );
   }
 
-  // Results
   return (
     <div className="reflect-screen">
-      <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 16 }}>
+      <div style={{ width: '100%', maxWidth: 580, display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 18 }}>
         {/* Score */}
         <div className="reflect-card glass-card" style={{ textAlign: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', marginBottom: 12 }}>🏁 Quiz Complete!</h2>
-          <ProgressRing value={pct} displayValue={`${correctCount}/${total}`} label="Score" size={130} />
+          <div className="phase-band phase-band--reflect" />
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', marginBottom: 10, fontWeight: 800 }}>
+            🏁 Quiz Complete!
+          </h2>
+          <ProgressRing value={pct} displayValue={`${correctCount}/${total}`} label="Quiz Score" size={120} />
           <StarRating stars={stars} />
-          <p style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.9rem', marginTop: 6 }}>
-            {pct >= 80 ? "Outstanding! You're an Estimation Master! 🏆" : pct >= 60 ? "Well done! Keep practising! 💪" : "Review the key facts below 📚"}
+          <p style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.92rem', marginTop: 4 }}>
+            {pct >= 80 ? "Outstanding! You're an Estimation Master! 🏆" : pct >= 60 ? 'Well done! Keep practising! 💪' : 'Review the key facts below 📚'}
           </p>
+
+          {/* Session Summary Strip */}
+          <div className="grid grid-cols-3 gap-2 mt-3">
+            <div className="bg-white/5 border border-white/15 rounded-xl p-2">
+              <div className="font-display font-black text-amber-300 text-lg">{totalXp}</div>
+              <div className="text-[11px] font-bold text-slate-300">Play XP</div>
+            </div>
+            <div className="bg-white/5 border border-white/15 rounded-xl p-2">
+              <div className="font-display font-black text-cyan-300 text-lg">{labsDone}/3</div>
+              <div className="text-[11px] font-bold text-slate-300">Sim Labs</div>
+            </div>
+            <div className="bg-white/5 border border-white/15 rounded-xl p-2">
+              <div className="font-display font-black text-emerald-300 text-lg">{worldsDone} · 🔥{bestStreak}</div>
+              <div className="text-[11px] font-bold text-slate-300">Worlds · Streak</div>
+            </div>
+          </div>
         </div>
 
         {/* Key takeaways */}
         <div className="reflect-card glass-card">
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', marginBottom: 12 }}>📌 Key Takeaways</h3>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', marginBottom: 10, fontWeight: 800 }}>
+            📌 Key Takeaways
+          </h3>
           <ul className="takeaways-list">
             {TAKEAWAYS.map((t, i) => (
-              <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}>
-                <span className="takeaway-icon">{t.icon}</span><span>{t.text}</span>
+              <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}>
+                <span className="takeaway-icon">{t.icon}</span>
+                <span>{t.text}</span>
               </motion.li>
             ))}
           </ul>
@@ -155,7 +210,7 @@ export default function ReflectPhase({ onHome, onRestart }) {
         {/* Fact box */}
         <div className="conversion-fact-box">
           <span className="mass-value">Round → Estimate → Solve → Check</span>
-          <div style={{ fontSize: '0.85rem', marginTop: 4, color: 'rgba(255,255,255,0.65)' }}>
+          <div style={{ fontSize: '0.85rem', marginTop: 4, color: 'rgba(255,255,255,0.72)' }}>
             Rounding first makes big problems quick to estimate and easy to check
           </div>
         </div>
@@ -165,7 +220,7 @@ export default function ReflectPhase({ onHome, onRestart }) {
           <span className="reflect-badge-icon">🏆</span>
           <div>
             <div className="reflect-badge-title">What I Learned Today</div>
-            <div className="reflect-badge-sub">Addition &amp; Subtraction Using Estimation</div>
+            <div className="reflect-badge-sub">Grade 4 Addition &amp; Subtraction Using Estimation</div>
           </div>
         </div>
 

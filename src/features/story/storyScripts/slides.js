@@ -1,40 +1,47 @@
 // src/features/story/storyScripts/slides.js
-//
-// All 4 story slides for "Zara & Kabir's Bake Sale Estimation".
-// Slide images are imported from src/assets/story/ by StoryPhase.jsx;
-// see src/assets/story/README.md for the artwork spec.
+// Exactly 3 Story Sections (A, B, C) aligned 1-to-1 with Simulation Stations A, B, C (Grade 4)
 
 export const STORY_SLIDES = [
   {
-    title: "Zara & Kabir's Bake Sale 🧁",
-    text: "Zara baked 48 cupcakes for the school bake sale, and Kabir brought 37 more cookies for the table. Before they count everything exactly, Zara wonders... about how many treats do they have in all?",
-    highlight: "🤔  About how many treats in all?",
-    answer: null,
-    narrationIdx: 0,
-    img: '/assets/story/1.png'
+    panel: 1,
+    section: 'A',
+    badge: 'Section A · Estimating Sums (Nearest 10)',
+    title: "Zara & Kabir's Bake Sale Table",
+    text: "Zara baked 48 strawberry cupcakes and Kabir brought 37 chocolate-chip cookies for the school bake sale. Before counting every single treat one by one, Ollie the Owl shows them a quick trick: round each number to the nearest ten first! 48 is close to 50, and 37 is close to 40. Now adding is easy: 50 + 40 = 90 treats!",
+    highlight: 'Round to the nearest 10 first: 48 → 50 and 37 → 40, so 50 + 40 ≈ 90!',
+    character: 'Zara',
+    characterEmoji: '🧑‍🍳',
+    image: '/assets/story/story_a.jpg',
+    imageBg: '#2d1b6b',
+    imageEmoji: '🧁',
+    bubble: 'Rounding 48 to 50 and 37 to 40 makes finding our total super fast!',
   },
   {
-    title: "Round First! 🔵",
-    text: "Ollie the owl swooped in with a trick: round each number to the nearest ten before adding! 48 rounds to 50, and 37 rounds to 40. Now the addition is easy.",
-    highlight: "➕  50 + 40 = 90 (that's the estimate!)",
-    answer: null,
-    narrationIdx: 1,
-    img: '/assets/story/2.png'
+    panel: 2,
+    section: 'B',
+    badge: 'Section B · Estimating Differences (Nearest 10)',
+    title: "Counting What's Left at the Fair Booth",
+    text: "At the busy school fair booth, Kabir started with 83 raffle tickets and handed out 29 of them during lunch. About how many tickets are left? Just like addition, round each number to the nearest ten before subtracting! 83 rounds down to 80, and 29 rounds up to 30. Subtracting gives 80 − 30 = 50 tickets left — a great way to catch math mistakes!",
+    highlight: 'For subtraction, round both numbers first: 83 → 80, 29 → 30, so 80 − 30 ≈ 50 left!',
+    character: 'Kabir',
+    characterEmoji: '🧑',
+    image: '/assets/story/story_b.jpg',
+    imageBg: '#1a0f4e',
+    imageEmoji: '🎟️',
+    bubble: '80 take away 30 is 50! Now I can spot right away if an exact answer looks wrong!',
   },
   {
-    title: "The Estimation Secret 🧩",
-    text: "\"Round the numbers, add or subtract the rounded ones, and you get an estimate — a quick, reasonable answer!\" said Ollie. \"Then solve the exact problem and check it's close to your estimate.\"",
-    highlight: "🧩  Round → Estimate → Solve → Check!",
-    answer: "Remember: round each number first, then add or subtract the rounded numbers!",
-    narrationIdx: 2,
-    img: '/assets/story/3.png'
-  },
-  {
-    title: "Let's Estimate Together! 🚀",
-    text: "Zara and Kabir were amazed — estimating first helped them catch mistakes and solve problems faster. \"Can we practice more?\" they asked.",
-    highlight: "🚀  Estimation — here we come!",
-    answer: null,
-    narrationIdx: 3,
-    img: '/assets/story/4.png'
+    panel: 3,
+    section: 'C',
+    badge: 'Section C · Nearest 100 & 4-Step Check',
+    title: 'Big Book Drive & The 4-Step Check',
+    text: "At the Grade 4 Book Drive, the class collected 384 storybooks in the morning and 219 adventure books in the afternoon! For 3-digit numbers, round to the nearest hundred: 384 rounds up to 400 (tens digit 8 is 5 or more), and 219 rounds down to 200 (tens digit 1 is less than 5). Estimate: 400 + 200 = 600. Solve exactly: 384 + 219 = 603. Check: 603 is right next to 600!",
+    highlight: 'Round → Estimate → Solve → Check! Your estimate proves your exact answer makes sense.',
+    character: 'Ollie the Owl',
+    characterEmoji: '🦉',
+    image: '/assets/story/story_c.jpg',
+    imageBg: '#160b36',
+    imageEmoji: '📚',
+    bubble: '603 is only 3 away from our 600 estimate — that means our exact sum passes the check!',
   },
 ];

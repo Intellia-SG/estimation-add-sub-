@@ -1,9 +1,6 @@
 // src/utils/narration.js
-//
-// Semantic helper functions wrap narration text with an ElevenLabs
-// "style" tag. Every string here MUST exactly match the on-screen
-// text shown in UI components (1:1 parity) and the `phrases` array
-// in scripts/generate_audio.js, so audioMap.js lookups succeed.
+// Semantic narration helpers aligned with Wonder, Story (A, B, C),
+// Simulate (Stations A, B, C), and Play phases.
 
 export const say       = (text) => ({ text, style: 'statement' });
 export const ask       = (text) => ({ text, style: 'question' });
@@ -19,14 +16,10 @@ export {
   VOICE_MODEL,
 } from '../config/audio.config.js';
 
-// ─── INTRO ────────────────────────────────────────────────────────────────
 export function introNarration() {
   return [cheer("Let's explore addition, subtraction, and estimation!")];
 }
 
-// ─── WONDER ──────────────────────────────────────────────────────────────
-// Narrates the EXACT question + subtext shown on screen (built from the
-// WONDER_QUESTIONS entry itself) so audio/visual text can never drift apart.
 export function wonderHookNarration(wonder) {
   if (!wonder) return [];
   return [
@@ -35,21 +28,20 @@ export function wonderHookNarration(wonder) {
   ];
 }
 
-// ─── STORY — "Zara & Kabir's Bake Sale Estimation" ────────────────────────
+// ─── STORY — 3 Sections (A, B, C) ────────────────────────────────────────
 export const storyNarrations = {
   estimation: [
     say("Zara baked 48 cupcakes for the school bake sale, and Kabir brought 37 more cookies for the table. Before they count everything exactly, Zara wonders... about how many treats do they have in all?"),
-    say("Ollie the owl swooped in with a trick: round each number to the nearest ten before adding! 48 rounds to 50, and 37 rounds to 40. Now the addition is easy. 50 plus 40 equals 90 — that's the estimate!"),
-    say("Round the numbers, add or subtract the rounded ones, and you get an estimate — a quick, reasonable answer! Then solve the exact problem and check it's close to your estimate. Round, estimate, solve, check!"),
-    celebrate("Zara and Kabir were amazed — estimating first helped them catch mistakes and solve problems faster. Estimation — here we come! Your turn now!"),
+    say("Ollie the owl swooped in with a trick: round each number to the nearest ten before subtracting! 83 rounds to 80, and 29 rounds to 30. 80 minus 30 equals 50!"),
+    celebrate("Round the numbers, add or subtract the rounded ones, and you get an estimate — a quick, reasonable answer! Then solve the exact problem and check it's close to your estimate. Round, estimate, solve, check!"),
   ],
 };
 
-// ─── SIMULATE ────────────────────────────────────────────────────────────
+// ─── SIMULATE — 3 Stations (A, B, C) ─────────────────────────────────────
 const SIMULATION_NARRATIONS = [
-  [say("Station one — Round and Estimate! Tap each card to round it to the nearest ten, then add the rounded numbers to find the estimate. Let's go!")],
-  [say("Station two — Number Line Estimator! Look at the estimation bond. Find the missing number to complete the fact. Look carefully!")],
-  [say("Final station — Estimate Sentence! You will see a rounded equation with one blank. Use the number pad to fill it in. You've got this!")],
+  [say("Station A — Bake Sale Counter! Click two treat trays on the bake sale image, round each to the nearest ten, and estimate the total!")],
+  [say("Station B — Fair Booth Leftovers! Select an item from the booth shelf, round the start and sold amounts, and spot any math mistake!")],
+  [say("Station C — Book Drive Planner! Pick two book crates, round to the nearest hundred, and check which exact answer makes sense!")],
 ];
 
 export function simulationStationNarration(stationIndex) {
